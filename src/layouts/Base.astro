@@ -8,6 +8,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '../styles/global.css';
 import site from '../lib/site';
 import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
 
 interface Props {
   title?: string;           // page title; omit on the home page
@@ -52,6 +53,7 @@ const nav = [
     {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <slot name="head" />
+    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
