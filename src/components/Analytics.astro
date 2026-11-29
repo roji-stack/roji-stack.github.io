@@ -1,0 +1,56 @@
+---
+/**
+ * Visit tracking via GoatCounter (free, no cookies). Off until `goatcounter` in
+ * src/data/site.json is set to your GoatCounter code (the "ryanjin" in ryanjin.goatcounter.com).
+ *
+ * Tracked links: send people https://roji-stack.github.io/?ref=acme-coop and every page
+ * they view that session is logged with referrer "ref:acme-coop", so the GoatCounter
+ * dashboard shows which application/email each visit came from, and when.
+ * The ?ref= is removed from the address bar so it isn't copied along if they share the link.
+ * Resume/PDF clicks are logged as events ("download: /resume.pdf").
+ */
+import site from '../lib/site';
+const code = (site as { goatcounter?: string }).goatcounter?.trim();
+---
+{code && (
+  <script is:inline data-gc={code}>
+    (() => {
+      const code = document.currentScript.dataset.gc;
+      const KEY = 'gc-ref';
+      let ref = null;
+      try {
+        const url = new URL(location.href);
+        const raw = url.searchParams.get('ref');
+        if (raw) {
+          ref = raw.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 60);
+          sessionStorage.setItem(KEY, ref);
+          url.searchParams.delete('ref');
+          history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+        } else {
+          ref = sessionStorage.getItem(KEY);
+        }
+      } catch {}
+      const referrer = ref ? 'ref:' + ref : document.referrer;
+
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
+      s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+      s.onload = () => {
+        const gc = window.goatcounter;
+        if (!gc || !gc.count) return;
+        gc.count({ path: location.pathname, title: document.title, referrer });
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest && e.target.closest('a[href]');
+          if (!a) return;
+          const href = new URL(a.href, location.href);
+          if (href.origin === location.origin && /\.pdf$/i.test(href.pathname)) {
+            gc.count({ path: 'download: ' + href.pathname, title: a.textContent.trim(), referrer, event: true });
+          }
+        });
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+)}

@@ -19,6 +19,7 @@ Static site built with [Astro](https://astro.build), hosted on GitHub Pages, edi
 5. [Changing the accent color or fonts](#5-changing-the-accent-color-or-fonts)
 6. [Where things live](#6-where-things-live)
 7. [Maintenance](#7-maintenance)
+8. [Seeing who visits (tracked links)](#8-seeing-who-visits-tracked-links)
 
 ---
 
@@ -262,3 +263,30 @@ use the cover image as the Open Graph image, and `sitemap-index.xml` is generate
   rm package-lock.json && npx npm@latest install --package-lock-only               # regenerate, then commit it
   ```
 - **Never commit** transcripts or other private documents. `.gitignore` excludes `*transcript*.pdf`.
+
+## 8. Seeing who visits (tracked links)
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com) (free, no cookies, no banner needed).
+Tracking is off until you set a GoatCounter code. The code is in `src/components/Analytics.astro`.
+
+**Turn it on (once):** sign up at goatcounter.com and pick a code (e.g. `ryanjin`, which gives
+`ryanjin.goatcounter.com`). Put that code in **/admin → Site settings → GoatCounter code** (or `goatcounter`
+in `src/data/site.json`) and publish.
+
+**Give each application its own link** by adding `?ref=` with a name you'll recognize:
+
+```
+https://roji-stack.github.io/?ref=acme-robotics-coop
+https://roji-stack.github.io/projects/smart-knee-brace/?ref=jane-cold-email
+```
+
+In the GoatCounter dashboard, every page viewed in that visit shows the referrer `ref:acme-robotics-coop`,
+with the date and time, country, browser and screen size. Clicks on the resume PDF show up as the
+event `download: /resume.pdf`. The `?ref=` is removed from the address bar once it's been read.
+
+**Don't count yourself:** on each of your own devices, open
+`https://roji-stack.github.io/#toggle-goatcounter` once. Visits from `localhost` are never counted.
+
+**What it can't tell you:** it never gives names or emails. A visit means *someone* opened the link,
+possibly a colleague it was forwarded to. Ad blockers hide some visits, so no visit isn't proof nobody looked.
+Email security scanners that pre-open links usually don't run JavaScript, so they mostly aren't counted.

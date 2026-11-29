@@ -113,6 +113,7 @@ collections:
           - { name: github, label: GitHub URL, widget: string }
           - { name: linkedin, label: LinkedIn URL, widget: string }
           - { name: resume, label: Resume PDF, widget: file, hint: Upload a new resume here, or replace public/resume.pdf. }
+          - { name: goatcounter, label: GoatCounter code (visit tracking), widget: string, required: false, hint: 'The "yourname" in yourname.goatcounter.com. Leave empty to turn tracking off.' }
           - name: education
             label: Education
             widget: list
